@@ -1,0 +1,117 @@
+name: WarpTrace CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-linux:
+    name: Build on Linux
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++ python3
+    
+    - name: Configure CMake
+      run: |
+        mkdir build
+        cd build
+        cmake ..
+    
+    - name: Build
+      run: |
+        cd build
+        cmake --build . --config Release
+    
+    - name: Test built-in demo
+      run: |
+        ./build/warptrace --demo
+    
+    - name: Test Python analyzer
+      run: |
+        cd src/python
+        python3 main.py sample -o test.sass
+        python3 main.py analyze test.sass -o test.json
+  
+  build-macos:
+    name: Build on macOS
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install dependencies
+      run: |
+        brew install cmake
+    
+    - name: Configure CMake
+      run: |
+        mkdir build
+        cd build
+        cmake ..
+    
+    - name: Build
+      run: |
+        cd build
+        cmake --build . --config Release
+    
+    - name: Test built-in demo
+      run: |
+        ./build/warptrace --demo
+  
+  build-windows:
+    name: Build on Windows
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Configure CMake
+      run: |
+        mkdir build
+        cd build
+        cmake ..
+    
+    - name: Build
+      run: |
+        cd build
+        cmake --build . --config Release
+    
+    - name: Test built-in demo
+      run: |
+        .\build\Release\warptrace.exe --demo
+  
+  analyze-examples:
+    name: Analyze Example SASS Files
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+    
+    - name: Analyze simple_branch
+      run: |
+        cd src/python
+        python main.py analyze ../../examples/simple_branch.sass -o simple.json -v
+    
+    - name: Analyze nested_branch
+      run: |
+        cd src/python
+        python main.py analyze ../../examples/nested_branch.sass -o nested.json -v
+    
+    - name: Analyze loop_divergence
+      run: |
+        cd src/python
+        python main.py analyze ../../examples/loop_divergence.sass -o loop.json -v
+

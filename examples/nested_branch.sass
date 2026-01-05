@@ -1,0 +1,60 @@
+// Nested branch divergence example
+// Demonstrates multiple levels of divergence and reconvergence
+// First split: threadIdx < 16
+// Second split (within each group): threadIdx % 8 < 4
+
+entry:
+        MOV R0, threadIdx.x
+        
+        // First level divergence
+        ISETP.LT.AND P0, PT, R0, 16, PT
+        @P0 BRA first_group
+        
+second_group:
+        // Threads 16-31
+        IADD R1, R0, 1000
+        
+        // Nested divergence in second group
+        AND R4, R0, 0x7                  // R4 = threadIdx % 8
+        ISETP.LT.AND P1, PT, R4, 4, PT
+        @P1 BRA second_group_a
+        
+second_group_b:
+        // Threads where (threadIdx % 8) >= 4
+        IMUL R1, R1, 3
+        BRA second_group_merge
+        
+second_group_a:
+        // Threads where (threadIdx % 8) < 4
+        IMUL R1, R1, 2
+        
+second_group_merge:
+        IADD R2, R1, 0xAAAA
+        BRA final_reconverge
+        
+first_group:
+        // Threads 0-15
+        IADD R1, R0, 100
+        
+        // Nested divergence in first group
+        AND R4, R0, 0x7                  // R4 = threadIdx % 8
+        ISETP.LT.AND P1, PT, R4, 4, PT
+        @P1 BRA first_group_a
+        
+first_group_b:
+        // Threads where (threadIdx % 8) >= 4
+        IADD R1, R1, 50
+        BRA first_group_merge
+        
+first_group_a:
+        // Threads where (threadIdx % 8) < 4
+        IADD R1, R1, 25
+        
+first_group_merge:
+        IADD R2, R1, 0xBBBB
+        
+final_reconverge:
+        // All threads reconverge
+        ST [output + R0*4], R2
+        EXIT
+

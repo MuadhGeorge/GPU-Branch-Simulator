@@ -1,0 +1,29 @@
+// Loop with divergent exit conditions
+// Demonstrates divergence in loop iterations
+// Different threads exit the loop at different times
+
+entry:
+        MOV R0, threadIdx.x              // Thread ID
+        MOV R1, 0                        // Loop counter
+        AND R2, R0, 0xF                  // R2 = threadIdx % 16 (max iterations)
+        
+loop_header:
+        // Loop condition: while (counter < max_iterations)
+        ISETP.LT.AND P0, PT, R1, R2, PT
+        @!P0 BRA loop_exit               // Exit if counter >= max
+        
+loop_body:
+        // Do some work
+        IADD R3, R1, R0                  // R3 = counter + threadIdx
+        IMUL R3, R3, 2                   // R3 *= 2
+        IADD R4, R4, R3                  // Accumulate
+        
+        // Increment counter
+        IADD R1, R1, 1
+        BRA loop_header                  // Back to loop header
+        
+loop_exit:
+        // Threads exit at different times and reconverge here
+        ST [output + R0*4], R4           // Store accumulated result
+        EXIT
+

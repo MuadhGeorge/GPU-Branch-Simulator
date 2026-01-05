@@ -1,0 +1,67 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# Compiled executables
+warptrace
+warptrace.exe
+*.exe
+*.out
+
+# C++ artifacts
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.a
+*.lib
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# Output files
+*.json
+*.dot
+*.png
+*.svg
+
+# Keep example outputs
+!examples/*.json
+!examples/*.dot
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+

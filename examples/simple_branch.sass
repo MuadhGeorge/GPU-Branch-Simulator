@@ -1,0 +1,27 @@
+// Simple branch divergence example
+// Demonstrates thread divergence with if-then-else pattern
+// Half of the warp takes one path, half takes another
+
+entry:
+        MOV R0, threadIdx.x              // Load thread ID
+        ISETP.LT.AND P0, PT, R0, 16, PT  // Compare: threadIdx < 16
+        @P0 BRA then_block               // Branch if predicate true
+        
+else_block:
+        // Threads 16-31 execute this path
+        IADD R1, R0, 100                 // R1 = threadIdx + 100
+        MOV R2, 0xAAAA                   // Load constant
+        IMUL R3, R1, 2                   // R3 = R1 * 2
+        BRA reconverge                   // Jump to reconvergence point
+        
+then_block:
+        // Threads 0-15 execute this path  
+        IMUL R1, R0, 10                  // R1 = threadIdx * 10
+        MOV R2, 0xBBBB                   // Load different constant
+        IADD R3, R1, R2                  // R3 = R1 + R2
+        
+reconverge:
+        // All 32 threads reconverge here
+        ST [output + R0*4], R3           // Store result
+        EXIT
+
